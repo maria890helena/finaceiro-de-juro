@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Calculadora Financeira — Página Única</title>
+<meta name="description" content="Calculadora financeira (juros simples, compostos, PMT, amortização, desconto, variação percentual). Single-file." />
+<style>
+  :root{
+    --bg:#0b1220; --card:#0f1724; --muted:#9aa7b2; --accent:#2a9d8f; --glass: rgba(255,255,255,0.02);
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial; background:linear-gradient(180deg,#07101a,#071623); color:#e6eef1; padding:18px;}
+  .wrap{max-width:1100px; margin:0 auto;}
+  header{display:flex; gap:14px; align-items:center; margin-bottom:14px}
+  .logo{width:64px; height:64px; border-radius:12px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,var(--accent),#264653); font-weight:700; font-size:20px; color:white}
+  h1{margin:0; font-size:20px}
+  p.lead{margin:0; color:var(--muted); font-size:13px}
+  .grid{display:grid; grid-template-columns: 1fr 360px; gap:16px; margin-top:12px;}
+  @media (max-width:940px){ .grid{grid-template-columns:1fr} }
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:14px; border-radius:12px;}
+  .section{margin-bottom:12px; padding:10px; border-radius:10px; background:rgba(255,255,255,0.01)}
+  label{display:block; font-size:13px; margin:8px 0 6px; color:var(--muted)}
+  input[type="text"], input[type="number"], select { width:100%; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit; }
+  .row{display:flex; gap:8px}
+  .row > * {flex:1}
+  button.btn{background:transparent; padding:8px 10px; border-radius:9px; border:1px solid rgba(255,255,255,0.06); cursor:pointer; color:inherit}
+  table{width:100%; border-collapse:collapse; margin-top:8px}
+  th,td{padding:8px; text-align:left; border-bottom:1px dashed rgba(255,255,255,0.03); font-size:13px}
+  .muted{color:var(--muted); font-size:13px}
+  .result{font-weight:700; margin-top:8px}
+  .small{font-size:12px; color:var(--muted)}
+  footer{margin-top:16px; color:var(--muted); font-size:13px; text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">CF</div>
+      <div>
+        <h1>Calculadora Financeira — Página Única</h1>
+        <p class="lead">Juros simples, juros compostos, PMT (parcela), amortização (PRICE), desconto e variação percentual. Salve o arquivo e deixe online.</p>
+      </div>
+    </header>
+
+    <div class="grid">
+      <main>
+        <div class="card">
+          <!-- Juros Simples -->
+          <div class="section" id="juros-simples">
+            <h3>Juros Simples</h3>
+            <label>Capital inicial (C)</label>
+            <input id="js_C" type="number" step="any" placeholder="Ex: 1000" />
+            <label>Taxa por período (%) (i)</label>
+            <input id="js_i" type="number" step="any" placeholder="Ex: 2.5" />
+            <label>Número de períodos (n)</label>
+            <input id="js_n" type="number" step="1" placeholder="Ex: 12" />
+            <div class="row" style="margin-top:8px">
+              <button class="btn" onclick="calcJurosSimples()">Calcular</button>
+              <button class="btn" onclick="clearJurosSimples()">Limpar</button>
+            </div>
+            <p class="result" id="js_result">—</p>
+            <p class="small">Fórmula: J = C · i · n  → Montante M = C + J</p>
+          </div>
+
+          <!-- Juros Compostos -->
+          <div class="section" id="juros-compostos">
+            <h3>Juros Compostos</h3>
+            <label>Capital inicial (C)</label>
+            <input id="jc_C" type="number" step="any" placeholder="Ex: 1000" />
+            <label>Taxa por período (%) (i)</label>
+            <input id="jc_i" type="number" step="any" placeholder="Ex: 1.5" />
+            <label>Número de períodos (n)</label>
+            <input id="jc_n" type="number" step="1" placeholder="Ex: 12" />
+            <div class="row" style="margin-top:8px">
+              <button class="btn" onclick="calcJurosCompostos()">Calcular</button>
+              <button class="btn" onclick="clearJurosCompostos()">Limpar</button>
+            </div>
+            <p class="result" id="jc_result">—</p>
+            <p class="small">Fórmula: M = C · (1 + i)^n</p>
+          </div>
+
+          <!-- PMT / Parcela -->
+          <div class="section" id="pmt">
+            <h3>Cálculo de Parcela (PMT)</h3>
+            <label>Valor do empréstimo / financiamento (PV)</label>
+            <input id="pmt_PV" type="number" step="any" placeholder="Ex: 5000" />
+            <label>Taxa por período (%) (i)</label>
+            <input id="pmt_i" type="number" step="any" placeholder="Ex: 1.2" />
+            <label>Número de parcelas (n)</label>
+            <input id="pmt_n" type="number" step="1" placeholder="Ex: 24" />
+            <div class="row" style="margin-top:8px">
+              <button class="btn" onclick="calcPMT()">Calcular PMT</button>
+              <button class="btn" onclick="clearPMT()">Limpar</button>
+            </div>
+            <p class="result" id="pmt_result">—</p>
+            <p class="small">Fórmula (Payment): PMT = PV · i / (1 - (1+i)^-n) com i em decimal.</p>
+            <div style="margin-top:8px">
+              <label><input type="checkbox" id="show_schedule" /> Mostrar tabela de amortização (PRICE)</label>
+            </div>
+            <div id="schedule_area"></div>
+          </div>
+
+          <!-- Desconto -->
+          <div class="section" id="desconto">
+            <h3>Desconto Simples (Comercial)</h3>
+            <label>Valor nominal (N)</label>
+            <input id="d_N" type="number" step="any" placeholder="Ex: 1000" />
+            <label>Taxa de desconto (%) por período (d)</label>
+            <input id="d_d" type="number" step="any" placeholder="Ex: 3" />
+            <label>Número de períodos (n)</label>
+            <input id="d_n" type="number" step="1" placeholder="Ex: 2" />
+            <div class="row" style="margin-top:8px">
+              <button class="btn" onclick="calcDesconto()">Calcular</button>
+              <button class="btn" onclick="clearDesconto()">Limpar</button>
+            </div>
+            <p class="result" id="d_result">—</p>
+            <p class="small">Desconto comercial: D = N · d · n → Valor líquido = N - D</p>
+          </div>
+
+          <!-- Variação Percentual -->
+          <div class="section" id="var-percentual">
+            <h3>Variação Percentual</h3>
+            <label>Valor inicial</label>
+            <input id="vp_ini" type="number" step="any" placeholder="Ex: 1200" />
+            <label>Valor final</label>
+            <input id="vp_fim" type="number" step="any" placeholder="Ex: 1500" />
+            <div class="row" style="margin-top:8px">
+              <button class="btn" onclick="calcVariaPercent()">Calcular %</button>
+              <button class="btn" onclick="clearVariaPercent()">Limpar</button>
+            </div>
+            <p class="result" id="vp_result">—</p>
+          </div>
+
+        </div>
+      </main>
+
+      <aside>
+        <div class="card">
+          <h3>Resumo / Ações</h3>
+          <p class="muted">Use essas ações para salvar, exportar ou limpar resultados locais.</p>
+          <div style="margin-top:8px">
+            <button class="btn" onclick="exportAll()">Exportar resultados (.txt)</button>
+            <button class="btn" onclick="clearAllStorage()">Limpar dados salvos</button>
+            <button class="btn" onclick="print()">Imprimir página</button>
+          </div>
+
+          <hr style="margin:12px 0; border:none; border-top:1px dashed rgba(255,255,255,0.04)" />
+          <h4>Como usar</h4>
+          <ol class="small">
+            <li>Preencha os campos do bloco desejado.</li>
+            <li>Clique em "Calcular".</li>
+            <li>Para PMT, marque "Mostrar tabela" para ver amortização.</li>
+            <li>Você pode exportar resultados para manter um registro.</li>
+          </ol>
+          <div style="margin-top:8px">
+            <strong class="small">Observações:</strong>
+            <p class="small">Taxas em porcentagem devem ser informadas em % por período (ex: 1.5 para 1.5%).</p>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <h4>Dados rápidos</h4>
+          <p class="small">Fórmulas principais usadas:</p>
+          <ul class="small">
+            <li>Juro simples: J = C·i·n</li>
+            <li>Montante composto: M = C·(1+i)^n</li>
+            <li>PMT (parcelas): PMT = PV·i / (1 - (1+i)^-n)</li>
+            <li>Desconto comercial: D = N·d·n</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      Desenvolvido para projeto — salve este arquivo e hospede como página estática (GitHub Pages, Netlify etc.).
+    </footer>
+  </div>
+
+<script>
+/* ---- Util helpers ---- */
+function toFloat(v){ const n = parseFloat(v); return isNaN(n) ? null : n; }
+function fmt(v){ return Number(v).toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2}); }
+
+/* ----- Juros Simples ----- */
+function calcJurosSimples(){
+  const C = toFloat(document.getElementById('js_C').value);
+  const i = toFloat(document.getElementById('js_i').value);
+  const n = toFloat(document.getElementById('js_n').value);
+  if(C===null || i===null || n===null){ alert('Preencha todos os campos numéricos.'); return; }
+  const j = C * (i/100) * n;
+  const M = C + j;
+  const txt = `Juro: ${fmt(j)}\nMontante: ${fmt(M)}`;
+  document.getElementById('js_result').textContent = txt;
+  saveTemp('js', {C,i,n,J:j,M});
+}
+
+function clearJurosSimples(){ document.getElementById('js_C').value=''; document.getElementById('js_i').value=''; document.getElementById('js_n').value=''; document.getElementById('js_result').textContent='—'; }
+
+/* ----- Juros Compostos ----- */
+function calcJurosCompostos(){
+  const C = toFloat(document.getElementById('jc_C').value);
+  const i = toFloat(document.getElementById('jc_i').value);
+  const n = toFloat(document.getElementById('jc_n').value);
+  if(C===null || i===null || n===null){ alert('Preencha todos os campos numéricos.'); return; }
+  const M = C * Math.pow(1 + (i/100), n);
+  const juros = M - C;
+  const txt = `Montante: ${fmt(M)}\nJuros totais: ${fmt(juros)}`;
+  document.getElementById('jc_result').textContent = txt;
+  saveTemp('jc', {C,i,n,M,juros});
+}
+
+function clearJurosCompostos(){ document.getElementById('jc_C').value=''; document.getElementById('jc_i').value=''; document.getElementById('jc_n').value=''; document.getElementById('jc_result').textContent='—'; }
+
+/* ----- PMT / Amortização (PRICE) ----- */
+function calcPMT(){
+  const PV = toFloat(document.getElementById('pmt_PV').value);
+  const i_pct = toFloat(document.getElementById('pmt_i').value);
+  const n = toFloat(document.getElementById('pmt_n').value);
+  if(PV===null || i_pct===null || n===null){ alert('Preencha todos os campos numéricos.'); return; }
+  const i = i_pct/100;
+  let PMT;
+  if(i === 0){
+    PMT = PV / n;
+  } else {
+    PMT = PV * i / (1 - Math.pow(1 + i, -n));
+  }
+  document.getElementById('pmt_result').textContent = `Parcela (PMT): R$ ${fmt(PMT)}`;
+  saveTemp('pmt', {PV,i_pct,n,PMT});
+  const show = document.getElementById('show_schedule').checked;
+  if(show){
+    renderSchedule(PV, i, n, PMT);
+  } else {
+    document.getElementById('schedule_area').innerHTML = '';
+  }
+}
+
+function clearPMT(){ document.getElementById('pmt_PV').value=''; document.getElementById('pmt_i').value=''; document.getElementById('pmt_n').value=''; document.getElementById('pmt_result').textContent='—'; document.getElementById('schedule_area').innerHTML=''; document.getElementById('show_schedule').checked=false; }
+
+function renderSchedule(PV, i, n, PMT){
+  // Método PRICE: parcelas fixas; juros sobre saldo devedor; amortização = PMT - juros
+  let html = '<table><thead><tr><th>Parc.</th><th>Saldo Inicial</th><th>Juros</th><th>Amortização</th><th>Parcela</th><th>Saldo Final</th></tr></thead><tbody>';
+  let saldo = PV;
+  for(let k=1;k<=n;k++){
+    const juros = saldo * i;
+    const amort = PMT - juros;
+    const saldoFinal = Math.max(0, saldo - amort);
+    html += `<tr><td>${k}</td><td>R$ ${fmt(saldo)}</td><td>R$ ${fmt(juros)}</td><td>R$ ${fmt(amort)}</td><td>R$ ${fmt(PMT)}</td><td>R$ ${fmt(saldoFinal)}</td></tr>`;
+    saldo = saldoFinal;
+  }
+  html += '</tbody></table>';
+  document.getElementById('schedule_area').innerHTML = html;
+}
+
+/* ----- Desconto Comercial ----- */
+function calcDesconto(){
+  const N = toFloat(document.getElementById('d_N').value);
+  const d = toFloat(document.getElementById('d_d').value);
+  const n = toFloat(document.getElementById('d_n').value);
+  if(N===null || d===null || n===null){ alert('Preencha todos os campos numéricos.'); return; }
+  const D = N * (d/100) * n;
+  const net = N - D;
+  document.getElementById('d_result').textContent = `Desconto: R$ ${fmt(D)}\nValor líquido: R$ ${fmt(net)}`;
+  saveTemp('d', {N,d,n,D,net});
+}
+
+function clearDesconto(){ document.getElementById('d_N').value=''; document.getElementById('d_d').value=''; document.getElementById('d_n').value=''; document.getElementById('d_result').textContent='—'; }
+
+/* ----- Variação Percentual ----- */
+function calcVariaPercent(){
+  const a = toFloat(document.getElementById('vp_ini').value);
+  const b = toFloat(document.getElementById('vp_fim').value);
+  if(a===null || b===null){ alert('Preencha todos os campos numéricos.'); return; }
+  if(a === 0){ document.getElementById('vp_result').textContent = 'Valor inicial é zero — variação indefinida'; return; }
+  const diff = b - a;
+  const pct = (diff / a) * 100;
+  const sinal = pct >= 0 ? '↑' : '↓';
+  document.getElementById('vp_result').textContent = `Variação: ${sinal} ${Math.abs(pct).toFixed(2)}%  (Diferença: R$ ${fmt(diff)})`;
+  saveTemp('vp', {a,b,diff,pct});
+}
+
+function clearVariaPercent(){ document.getElementById('vp_ini').value=''; document.getElementById('vp_fim').value=''; document.getElementById('vp_result').textContent='—'; }
+
+/* ----- Storage de resultados temporários ----- */
+const STORAGE_KEY = 'calc_financeiros_v1';
+function saveTemp(key, obj){
+  const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+  all[key] = obj;
+  all._lastUpdated = new Date().toISOString();
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+}
+
+/* Export results to .txt file */
+function exportAll(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw){ alert('Nenhum resultado salvo ainda. Faça ao menos um cálculo.'); return; }
+  const blob = new Blob([raw], {type:'application/json;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'resultados_financeiros.json';
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+  alert('Exportado como resultados_financeiros.json');
+}
+
+function clearAllStorage(){
+  if(!confirm('Limpar todos os resultados salvos localmente?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  alert('Dados locais removidos.');
+}
+
+/* Optional: load last saved values (not required but helpful) */
+(function loadLast(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return;
+  try{
+    const obj = JSON.parse(raw);
+    if(obj.js){ document.getElementById('js_C').value = obj.js.C || ''; document.getElementById('js_i').value = obj.js.i || ''; document.getElementById('js_n').value = obj.js.n || ''; document.getElementById('js_result').textContent = `Juro: ${fmt(obj.js.J)}\nMontante: ${fmt(obj.js.M)}`; }
+    if(obj.jc){ document.getElementById('jc_C').value = obj.jc.C || ''; document.getElementById('jc_i').value = obj.jc.i || ''; document.getElementById('jc_n').value = obj.jc.n || ''; document.getElementById('jc_result').textContent = `Montante: ${fmt(obj.jc.M)}\nJuros totais: ${fmt(obj.jc.juros)}`; }
+    if(obj.pmt){ document.getElementById('pmt_PV').value = obj.pmt.PV || ''; document.getElementById('pmt_i').value = (obj.pmt.i_pct || obj.pmt.i) || ''; document.getElementById('pmt_n').value = obj.pmt.n || ''; document.getElementById('pmt_result').textContent = `Parcela (PMT): R$ ${fmt(obj.pmt.PMT)}`; }
+    if(obj.d){ document.getElementById('d_N').value = obj.d.N || ''; document.getElementById('d_d').value = obj.d.d || ''; document.getElementById('d_n').value = obj.d.n || ''; document.getElementById('d_result').textContent = `Desconto: R$ ${fmt(obj.d.D)}\nValor líquido: R$ ${fmt(obj.d.net)}`; }
+    if(obj.vp){ document.getElementById('vp_ini').value = obj.vp.a || ''; document.getElementById('vp_fim').value = obj.vp.b || ''; const pct = obj.vp.pct || 0; document.getElementById('vp_result').textContent = `Variação: ${(pct>=0)?'↑':'↓'} ${Math.abs(pct).toFixed(2)}%  (Diferença: R$ ${fmt(obj.vp.diff)})`; }
+  }catch(e){ console.warn('Não foi possível carregar dados salvos.', e); }
+})();
+
+</script>
+</body>
+</html>
